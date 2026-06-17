@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}En espera · Guías Profes{% endblock %}
+{% block body %}
+<div class="card">
+  <h2>⏳ Tu cuenta está en revisión</h2>
+  <p class="muted">Hola {{ pending.name }}. Cuéntanos a qué colegio perteneces y tu número de
+    WhatsApp. El administrador te aprobará y podrás empezar a crear material.</p>
+  <form method="post" action="/pendiente">
+    <label>Tu nombre</label>
+    <input name="nombre" value="{{ pending.name }}" required>
+    <div class="row">
+      <div>
+        <label>Colegio</label>
+        <select name="school_id">
+          <option value="">— Selecciona —</option>
+          {% for s in schools %}<option value="{{ s.id }}" {% if pending.requested_school_id==s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>WhatsApp (con +56)</label>
+        <input name="phone" value="{{ pending.phone or '' }}" placeholder="+56 9 1234 5678">
+      </div>
+    </div>
+    <p style="margin-top:1rem;"><button class="btn" type="submit">Guardar</button></p>
+  </form>
+</div>
+{% endblock %}

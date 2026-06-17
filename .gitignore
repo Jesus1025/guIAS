@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Base de datos local
+*.db
+
+# Secretos
+.env
+
+# Archivos generados y plantillas subidas
+media/
+
+# Node (bridge WhatsApp)
+node_modules/
+whatsapp-bridge/.wwebjs_auth/
+whatsapp-bridge/.wwebjs_cache/
+
+# Logs
+logs/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db

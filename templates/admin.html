@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Admin · Guías Profes{% endblock %}
+{% block nav %}<a href="/">Panel</a>{% endblock %}
+{% block body %}
+
+<div class="card">
+  <h2>🏫 Crear colegio</h2>
+  <form method="post" action="/admin/school">
+    <div class="row">
+      <div><label>Nombre</label><input name="name" required></div>
+      <div><label>Alumnado</label>
+        <select name="student_gender">
+          <option value="mixto">Mixto</option>
+          <option value="femenino">Solo niñas (femenino)</option>
+          <option value="masculino">Solo niños (masculino)</option>
+        </select>
+      </div>
+      <div><label>Departamento</label><input name="department" placeholder="Ciencias"></div>
+      <div><label>Asistente</label><input name="assistant_name" placeholder="Profe IA"></div>
+    </div>
+    <p style="margin-top:.9rem;"><button class="btn" type="submit">Crear colegio</button></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>⏳ Solicitudes pendientes</h2>
+  {% if pendientes %}
+  {% for p in pendientes %}
+  <form method="post" action="/admin/aprobar" style="border-bottom:1px solid #eef2f7;padding:.6rem 0;">
+    <input type="hidden" name="pending_id" value="{{ p.id }}">
+    <div class="row" style="align-items:flex-end;">
+      <div style="flex:2;"><b>{{ p.name }}</b><br><span class="muted">{{ p.email }}</span></div>
+      <div><label>Colegio</label>
+        <select name="school_id">
+          {% for s in schools %}<option value="{{ s.id }}" {% if p.requested_school_id==s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div><label>Rol</label><select name="role"><option value="member">Profesor</option><option value="owner">Encargado</option></select></div>
+      <div><label>WhatsApp</label><input name="phone" value="{{ p.phone or '' }}" placeholder="+56..."></div>
+      <div style="flex:0;"><button class="btn verde sm" type="submit">Aprobar</button></div>
+    </div>
+  </form>
+  <form method="post" action="/admin/rechazar"><input type="hidden" name="pending_id" value="{{ p.id }}">
+    <button class="btn sm gris" type="submit">Rechazar</button></form>
+  {% endfor %}
+  {% else %}<p class="muted">No hay solicitudes pendientes.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>👩‍🏫 Profesores</h2>
+  {% if usuarios %}
+  <table>
+    <tr><th>Nombre</th><th>Email</th><th>WhatsApp</th><th>Colegio</th><th>Estado</th><th></th></tr>
+    {% for u in usuarios %}
+    <tr>
+      <td>{{ u.name }} {% if u.role=='owner' %}<span class="pill">encargado</span>{% endif %}</td>
+      <td class="muted">{{ u.email }}</td>
+      <td>{{ u.phone or '—' }}</td>
+      <td>{{ u.school.name }}</td>
+      <td>{% if u.is_active %}✅{% else %}🚫{% endif %}</td>
+      <td><form method="post" action="/admin/usuario/{{ u.id }}/toggle"><button class="btn sm gris" type="submit">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Aún no hay profesores aprobados.</p>{% endif %}
+</div>
+
+{% endblock %}

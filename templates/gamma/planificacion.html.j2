@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>{{ titulo }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Nunito',Calibri,sans-serif;}
+@page{size:letter portrait;margin:1.6cm;}
+body{background:#eef2f7;color:#1f2937;padding:24px 0 40px;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.page{width:21.59cm;background:white;padding:1.5cm 1.8cm;box-shadow:0 4px 6px rgba(0,0,0,.1);}
+h1{font-size:24px;color:#1d4ed8;text-transform:uppercase;margin-bottom:.3rem;}
+.meta{font-size:14px;color:#6b7280;margin-bottom:1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;}
+.meta b{color:#374151;}
+.clase{border:2px solid #e5e7eb;border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.1rem;page-break-inside:avoid;}
+.clase-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #dbeafe;padding-bottom:.4rem;margin-bottom:.7rem;}
+.clase-num{font-size:18px;font-weight:900;color:#1d4ed8;text-transform:uppercase;}
+.clase-dur{font-size:13px;color:#6b7280;}
+.oa-list{list-style:none;margin:.3rem 0 .7rem;}
+.oa-list li{font-size:14px;padding:.15rem 0 .15rem 1.1rem;position:relative;}
+.oa-list li:before{content:"🎯";position:absolute;left:0;}
+.fase{margin:.5rem 0;}
+.fase b{display:inline-block;background:#eff6ff;color:#1d4ed8;border-radius:6px;padding:1px 8px;font-size:12px;text-transform:uppercase;margin-bottom:.2rem;}
+.fase p{font-size:14px;line-height:1.45;}
+.recursos{font-size:13px;color:#374151;margin-top:.5rem;}
+.eval{font-size:13px;color:#166534;background:#f0fdf4;border-radius:6px;padding:.4rem .7rem;margin-top:.5rem;}
+.pie{font-size:11px;color:#9ca3af;text-align:center;margin-top:1rem;}
+@media print{body{background:white;padding:0;}.page{box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>{{ p.titulo|e }}</h1>
+  <div class="meta">
+    <span><b>Asignatura:</b> {{ p.asignatura|e }}</span>
+    <span><b>Nivel:</b> {{ p.nivel|e }}</span>
+    {% if p.docente %}<span><b>Docente:</b> {{ p.docente|e }}</span>{% endif %}
+    {% if p.fecha %}<span><b>Fecha:</b> {{ p.fecha|e }}</span>{% endif %}
+    {% if p.unidad %}<span><b>Unidad:</b> {{ p.unidad|e }}</span>{% endif %}
+  </div>
+
+  {% for c in p.clases %}
+  <div class="clase">
+    <div class="clase-head">
+      <span class="clase-num">Clase {{ c.numero }}{% if c.titulo %} · {{ c.titulo|e }}{% endif %}</span>
+      {% if c.duracion_min %}<span class="clase-dur">{{ c.duracion_min }} min</span>{% endif %}
+    </div>
+    {% if c.objetivos %}<ul class="oa-list">{% for o in c.objetivos %}<li>{{ o|e }}</li>{% endfor %}</ul>{% endif %}
+    <div class="fase"><b>Inicio</b><p>{{ c.inicio|e }}</p></div>
+    <div class="fase"><b>Desarrollo</b><p>{{ c.desarrollo|e }}</p></div>
+    <div class="fase"><b>Cierre</b><p>{{ c.cierre|e }}</p></div>
+    {% if c.recursos %}<div class="recursos"><b>Recursos:</b> {{ c.recursos | join(', ') | e }}</div>{% endif %}
+    {% if c.evaluacion %}<div class="eval"><b>Evaluación:</b> {{ c.evaluacion|e }}</div>{% endif %}
+  </div>
+  {% endfor %}
+
+  <div class="pie">Borrador generado con IA · revisa y ajusta los OA antes de usar.</div>
+</div>
+</body>
+</html>

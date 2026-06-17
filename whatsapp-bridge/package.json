@@ -1,0 +1,15 @@
+{
+  "name": "guias-profes-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "Puente WhatsApp (whatsapp-web.js) para Guías Profes: recibe mensajes, envía texto y archivos, y convierte HTML a PDF con el Chromium de puppeteer.",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.26.0"
+  }
+}

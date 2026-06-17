@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ school.name }} · Guías Profes{% endblock %}
+{% block nav %}
+  {% if es_admin %}<a href="/admin">Admin</a>{% endif %}
+{% endblock %}
+{% block body %}
+
+{% if request.query_params.get('ok') %}<div class="flash ok">✅ Listo.</div>{% endif %}
+{% if request.query_params.get('error') %}<div class="flash err">⚠️ Hubo un problema ({{ request.query_params.get('error') }}).</div>{% endif %}
+{% if not deepseek %}<div class="flash err">⚠️ Falta configurar DEEPSEEK_API_KEY: no se puede generar todavía.</div>{% endif %}
+
+{% if es_admin and schools %}
+<div class="card">
+  <form method="get" action="/" style="display:flex;gap:.6rem;align-items:flex-end;">
+    <div style="flex:1;"><label>Colegio (super admin)</label>
+      <select name="sc" onchange="this.form.submit()">
+        {% for s in schools %}<option value="{{ s.id }}" {% if s.id==school.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>✨ Crear material</h2>
+  <p class="muted">También puedes pedirlo por WhatsApp: “hazme una guía de la fotosíntesis para sexto”.</p>
+  <form method="post" action="/generar">
+    <div class="row">
+      <div><label>Tipo</label>
+        <select name="tipo">
+          <option value="guia">Guía</option>
+          <option value="evaluacion">Evaluación</option>
+          <option value="planificacion">Planificación</option>
+        </select>
+      </div>
+      <div><label>Curso</label><input name="curso" placeholder="Sexto Básico" required></div>
+      <div><label>Asignatura</label><input name="asignatura" placeholder="Ciencias Naturales"></div>
+      <div><label>Puntaje (evaluación)</label><input name="puntaje" placeholder="30"></div>
+    </div>
+    <label>Tema</label>
+    <input name="tema" placeholder="La fotosíntesis" required>
+    <label>Indicaciones extra (opcional)</label>
+    <textarea name="notas" placeholder="Ej: enfocarse en el ciclo del agua, 5 actividades…"></textarea>
+    <p style="margin-top:.9rem;"><button class="btn verde" type="submit">Generar 📄</button>
+      <span class="muted">Tarda ~30 segundos (IA + imágenes + PDF).</span></p>
+  </form>
+</div>
+
+<div class="card">
+  <h2>📁 Documentos recientes</h2>
+  {% if docs %}
+  <table>
+    <tr><th>Título</th><th>Tipo</th><th>Estado</th><th>Descargar</th></tr>
+    {% for d in docs %}
+    <tr>
+      <td>{{ d.title or d.request_text|truncate(40) }}</td>
+      <td><span class="badge b-{{ d.doc_type }}">{{ d.doc_type|doctype }}</span></td>
+      <td>{% if d.status=='ready' %}✅{% elif d.status=='error' %}⚠️{% else %}⏳{% endif %}</td>
+      <td>
+        {% if d.pdf_path %}<a class="btn sm" href="/doc/{{ d.id }}/pdf">PDF</a>{% endif %}
+        {% if d.html_path %}<a class="btn sm gris" href="/doc/{{ d.id }}/html">HTML</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Aún no hay documentos. Crea el primero arriba.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>⚙️ Configuración del colegio</h2>
+  <form method="post" action="/colegio">
+    <div class="row">
+      <div><label>Nombre del colegio</label><input name="name" value="{{ school.name }}" required></div>
+      <div><label>Nombre del asistente (WhatsApp)</label><input name="assistant_name" value="{{ school.assistant_name or '' }}" placeholder="Profe IA"></div>
+    </div>
+    <div class="row">
+      <div><label>Alumnado</label>
+        <select name="student_gender">
+          <option value="mixto" {% if school.student_gender=='mixto' %}selected{% endif %}>Mixto</option>
+          <option value="femenino" {% if school.student_gender=='femenino' %}selected{% endif %}>Solo niñas (femenino)</option>
+          <option value="masculino" {% if school.student_gender=='masculino' %}selected{% endif %}>Solo niños (masculino)</option>
+        </select>
+      </div>
+      <div><label>Departamento / asignatura</label><input name="department" value="{{ school.department or '' }}" placeholder="Ciencias"></div>
+    </div>
+    <label>Estándar propio del colegio (se le pasa a la IA)</label>
+    <textarea name="style_notes" placeholder="Ej: usar lenguaje muy simple, incluir siempre un ticket de salida…">{{ school.style_notes or '' }}</textarea>
+    <p style="margin-top:.9rem;"><button class="btn" type="submit">Guardar configuración</button></p>
+  </form>
+  <hr style="border:none;border-top:1px solid #eef2f7;margin:1.2rem 0;">
+  <form method="post" action="/logo" enctype="multipart/form-data" style="display:flex;gap:.6rem;align-items:flex-end;">
+    <div style="flex:1;"><label>Logo / insignia del colegio</label><input type="file" name="logo" accept="image/*" required></div>
+    <button class="btn gris" type="submit">Subir logo</button>
+  </form>
+  {% if school.logo_path %}<p class="muted">✅ Logo cargado.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>📎 Ejemplos de formato (opcional)</h2>
+  <p class="muted">Sube una guía/prueba/planificación de ejemplo del colegio como referencia.</p>
+  <form method="post" action="/muestra" enctype="multipart/form-data">
+    <div class="row">
+      <div><label>Tipo</label>
+        <select name="doc_type">
+          <option value="guia">Guía</option><option value="evaluacion">Evaluación</option><option value="planificacion">Planificación</option>
+        </select>
+      </div>
+      <div><label>Nombre</label><input name="name" placeholder="Guía modelo 2024" required></div>
+      <div><label>Archivo</label><input type="file" name="archivo" required></div>
+    </div>
+    <p style="margin-top:.9rem;"><button class="btn gris" type="submit">Subir ejemplo</button></p>
+  </form>
+  {% if samples %}
+  <table style="margin-top:1rem;">
+    <tr><th>Nombre</th><th>Tipo</th></tr>
+    {% for s in samples %}<tr><td>{{ s.name }}</td><td><span class="badge b-{{ s.doc_type }}">{{ s.doc_type|doctype }}</span></td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</div>
+
+{% endblock %}

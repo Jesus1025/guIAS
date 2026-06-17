@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar · Guías Profes</title>
+<style>
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;
+  display:flex;min-height:100vh;align-items:center;justify-content:center;}
+.box{background:#1e293b;padding:2.4rem;border-radius:18px;text-align:center;max-width:380px;width:90%;}
+h1{font-size:1.5rem;margin:.2rem 0;}
+p{color:#94a3b8;font-size:.95rem;}
+.gbtn{display:inline-flex;align-items:center;gap:.6rem;background:white;color:#1f2937;border:none;
+  border-radius:10px;padding:.7rem 1.4rem;font-size:1rem;font-weight:700;cursor:pointer;margin-top:1.2rem;text-decoration:none;}
+.err{background:#7f1d1d;color:#fecaca;padding:.5rem .8rem;border-radius:8px;font-size:.85rem;margin-top:1rem;}
+.muted{font-size:.8rem;margin-top:1.4rem;}
+</style>
+</head>
+<body>
+<div class="box">
+  <div style="font-size:2.4rem;">📚</div>
+  <h1>Guías Profes</h1>
+  <p>Crea guías, evaluaciones y planificaciones NEEP con IA, listas para imprimir.</p>
+  {% if error %}<div class="err">No pudimos iniciar sesión ({{ error }}). Inténtalo de nuevo.</div>{% endif %}
+  {% if oauth %}
+    <a class="gbtn" href="/auth/google">Entrar con Google</a>
+    {% if dominio %}<p class="muted">Solo cuentas @{{ dominio }}</p>{% endif %}
+  {% else %}
+    <p class="err">El login con Google no está configurado todavía.</p>
+  {% endif %}
+</div>
+</body>
+</html>

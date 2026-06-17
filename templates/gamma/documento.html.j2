@@ -1,0 +1,149 @@
+{% extends "gamma/base.html.j2" %}
+{% from "gamma/macros.html.j2" import frase, token, picto_slot, frame_slot, chip_picto, COLORES %}
+{% set d = doc %}
+{% set enc = d.encabezado %}
+{% set es_eval = (d.doc_type == 'evaluacion') %}
+
+{% block paginas %}
+<div class="page">
+
+  {# ---------- Header ---------- #}
+  <div class="header activity-block">
+    <div class="logo-box" onclick="document.getElementById('li').click()">
+      <div id="logoContainer">{% if logo_data_uri %}<img src="{{ logo_data_uri }}" style="width:100%;height:100%;object-fit:contain;">{% else %}<span>Insignia<br>del<br>Colegio</span>{% endif %}</div>
+      <input type="file" id="li" style="display:none" accept="image/*" onchange="loadLogo(event)">
+    </div>
+    <div class="header-right">
+      <div class="header-title editable" contenteditable="false">{{ enc.titulo|e }}</div>
+      <div class="header-sub">{{ enc.asignatura|e }} · {{ enc.nivel|e }}</div>
+      {% if enc.oa %}<div class="header-oa editable" contenteditable="false">{{ enc.oa|e }}</div>{% endif %}
+      <div class="campos">
+        <div class="campo-line"><span>NOMBRE:</span><span contenteditable="true">&nbsp;</span></div>
+        <div class="campo-line"><span>CURSO:</span><span contenteditable="true" style="min-width:120px;">{{ enc.nivel|e }}</span></div>
+        {% if es_eval %}<div class="campo-line"><span>FECHA:</span><span contenteditable="true" style="min-width:120px;">&nbsp;</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Barra de puntaje (evaluaciones) ---------- #}
+  {% if es_eval and d.puntaje_total %}
+  <div class="puntaje-bar activity-block">
+    <div class="pts-bloque">
+      <span class="pts-total">📊 PUNTAJE:</span>
+      <span class="pts-campo">&nbsp;</span><span class="pts-total">/ {{ d.puntaje_total }} PTS</span>
+    </div>
+    <div class="pts-aprob">Puntaje de aprobación: {{ d.puntaje_aprobacion }} pts (60%)</div>
+    <div class="pts-nota"><span>NOTA:</span><span class="nota-campo">&nbsp;</span></div>
+  </div>
+  {% endif %}
+
+  {# ---------- Objetivo de la clase ---------- #}
+  <div class="objetivo-box activity-block">
+    <h2>🎯 Objetivo de la Clase</h2>
+    <div class="letters-row" data-words="{{ enc.objetivo_clase|e }}" data-color="purple"></div>
+  </div>
+
+  {# ---------- Actividades ---------- #}
+  {% for act in d.actividades %}
+  <div class="activity-block">
+    <div class="act-head">
+      <span class="act-title">{{ loop.index }}. {{ act.titulo|e }}</span>
+      {% if es_eval and act.puntaje %}<span class="act-pts-badge">{{ act.puntaje }} pts</span>{% endif %}
+      {% if es_eval and act.puntaje %}<span class="act-pts-campo">Ptje: ____ / {{ act.puntaje }}</span>{% endif %}
+    </div>
+    <div class="act-instr">{{ act.instruccion | replace(act.verbo, '<span class="act-verb">' ~ act.verbo ~ '</span>', 1) | safe }}</div>
+
+    {% if act.tipo == 'idea_principal' %}
+      {% for b in act.bloques %}
+      <div style="display:flex;gap:1rem;align-items:center;background:#f9fafb;border:3px solid #e5e7eb;border-radius:16px;padding:.9rem;margin-bottom:.8rem;">
+        {% if b.imagen_arasaac %}{{ frame_slot(b.imagen_arasaac, 'sz-md', COLORES[loop.index0 % 7], loop.index) }}{% endif %}
+        <div style="flex:1;">{% if b.titulo %}<div style="font-size:22px;font-weight:900;text-transform:uppercase;color:#15803d;margin-bottom:.4rem;">{{ b.titulo|e }}</div>{% endif %}{{ frase(b.frase, 52, 24) }}</div>
+      </div>
+      {% endfor %}
+
+    {% elif act.tipo == 'palabras_clave' %}
+      <div style="display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:center;">
+      {% for p in act.palabras %}
+        <div class="palabra-con-picto">
+          {% if p.arasaac %}{{ picto_slot(p.arasaac, 62, loop.index) }}{% endif %}
+          <div class="letters-row" data-words="{{ p.palabra|e }}" data-color="green"></div>
+        </div>
+      {% endfor %}
+      </div>
+
+    {% elif act.tipo == 'seleccion_multiple' %}
+      {% for q in act.preguntas %}
+      <div class="sel-row">
+        <div class="sel-pregunta">{% for t in q.enunciado %}{{ token(t, 52, 22) }}{% endfor %}</div>
+        <div class="sel-ops">
+          {% for op in q.opciones %}<div class="sel-op">{{ op.letra|e }}) {{ op.texto|e }}</div>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+    {% elif act.tipo == 'verdadero_falso' %}
+      {% for af in act.afirmaciones %}
+      <div class="vf-row">
+        {% if af.arasaac %}{{ frame_slot(af.arasaac, 'sz-s60', COLORES[loop.index0 % 7], loop.index) }}{% endif %}
+        <span class="vf-text editable" contenteditable="false">{{ af.texto|e }}</span>
+        <div class="vf-opts"><div class="vf-opt">V</div><div class="vf-opt">F</div></div>
+      </div>
+      {% endfor %}
+
+    {% elif act.tipo == 'unir' %}
+      {% set derechas = act.pares | map(attribute='derecha') | list %}
+      {% set off = (derechas|length // 2) or 1 %}
+      {% set derechas = derechas[off:] + derechas[:off] %}
+      <div class="unir-cols">
+        <div class="unir-col">
+          {% for par in act.pares %}
+          <div class="unir-item">{% if par.izquierda_arasaac %}{{ frame_slot(par.izquierda_arasaac, 'sz-s60', COLORES[loop.index0 % 7], loop.index) }}{% endif %}<span>{{ par.izquierda|e }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="unir-space"></div>
+        <div class="unir-col">
+          {% for der in derechas %}<div class="unir-item right">{{ der|e }}</div>{% endfor %}
+        </div>
+      </div>
+
+    {% elif act.tipo == 'completar' %}
+      {% if act.banco_palabras %}
+      <div class="banco">
+        <div class="banco-titulo">📦 Banco de palabras:</div>
+        <div class="banco-items">{% for p in act.banco_palabras %}{{ chip_picto(p.palabra, p.arasaac, 52, 19) }}{% endfor %}</div>
+      </div>
+      {% endif %}
+      <div class="completar-list">
+        {% for o in act.oraciones %}
+        <div class="completar-row"><span>{{ o.antes|e }}</span><span class="blank">&nbsp;</span><span>{{ o.despues|e }}</span></div>
+        {% endfor %}
+      </div>
+
+    {% elif act.tipo == 'copiar' %}
+      <div class="copy-card"><div class="letters-row" data-words="{{ act.texto_copiar|e }}" data-color="green"></div></div>
+
+    {% elif act.tipo == 'ticket_salida' %}
+      <div class="ticket">{{ frase(act.pregunta_ticket, 52, 22) }}<div class="write-line"></div><div class="write-line"></div></div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {# ---------- Tabla resumen de puntajes (evaluaciones) ---------- #}
+  {% if es_eval and d.puntaje_total %}
+  <div class="activity-block" style="background:#f9fafb;border:4px solid #e5e7eb;border-radius:20px;padding:1.2rem 1.5rem;">
+    <p style="font-size:20px;font-weight:800;color:#166534;text-transform:uppercase;text-align:center;margin-bottom:1rem;">📋 Resumen de Puntajes</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:19px;font-weight:700;text-transform:uppercase;">
+      {% for act in d.actividades if act.puntaje %}
+      <div style="background:white;border:2px solid #e5e7eb;border-radius:12px;padding:.65rem 1rem;display:flex;justify-content:space-between;">
+        <span>{{ loop.index }}. {{ act.titulo|e }}</span><span style="color:#15803d;font-weight:800;">___ / {{ act.puntaje }} pts</span>
+      </div>
+      {% endfor %}
+      <div style="background:#f0fdf4;border:3px solid #bbf7d0;border-radius:12px;padding:.65rem 1rem;display:flex;justify-content:space-between;">
+        <span style="color:#166534;font-weight:800;">TOTAL</span><span style="color:#166534;font-weight:800;">___ / {{ d.puntaje_total }} pts</span>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{# Macros que convierten el contenido (esquemas.py) en el HTML gamma. #}
+
+{% set COLORES = ['c-green','c-sky','c-purple','c-orange','c-blue','c-red','c-yellow'] %}
+
+{# Un slot de pictograma pequeño (sobre una palabra). data-driven: el JS lo llena. #}
+{% macro picto_slot(keyword, size=58, seed=1) -%}
+<div class="pw-regen">
+  <div class="picto-img" style="width:{{ size }}px;height:{{ size }}px;" data-arasaac="{{ keyword|e }}" data-seed="{{ seed }}"><div class="ld">⏳</div></div>
+  <button class="regen-btn" onclick="regenSlot(this)">↺</button>
+</div>
+{%- endmacro %}
+
+{# Una palabra con o sin pictograma, en columna (estándar NEEP). #}
+{% macro token(t, size=58, fontsize=26) -%}
+{% if t.arasaac %}
+<div class="palabra-con-picto">{{ picto_slot(t.arasaac, size) }}<span class="picto-word" style="font-size:{{ fontsize }}px;">{{ t.text|e }}</span></div>
+{% else %}
+<div class="palabra-simple"><div class="picto-vacio" style="width:{{ size }}px;height:{{ size }}px;"></div><span class="simple-word" style="font-size:{{ fontsize }}px;">{{ t.text|e }}</span></div>
+{% endif %}
+{%- endmacro %}
+
+{# Una frase completa (lista de tokens) con pictogramas. #}
+{% macro frase(tokens, size=58, fontsize=26, justify='flex-start') -%}
+<div class="texto-picto" style="font-size:{{ fontsize }}px;justify-content:{{ justify }};">
+{% for t in tokens %}{{ token(t, size, fontsize) }}{% endfor %}
+</div>
+{%- endmacro %}
+
+{# Imagen grande independiente (tarjetas, V/F, unir). #}
+{% macro frame_slot(keyword, size_class='sz-md', color='c-blue', seed=1) -%}
+<div class="pic-wrap">
+  <div class="pic-frame {{ size_class }} {{ color }}" data-arasaac="{{ keyword|e }}" data-seed="{{ seed }}"><div class="ld">⏳</div></div>
+  <button class="regen-btn" onclick="regenSlot(this)">↺</button>
+</div>
+{%- endmacro %}
+
+{# Una palabra del banco / inline con pictograma encima (selección, banco). #}
+{% macro chip_picto(palabra, keyword, size=52, fontsize=19) -%}
+<div class="palabra-con-picto">
+  {% if keyword %}{{ picto_slot(keyword, size) }}{% endif %}
+  <span class="banco-chip" style="font-size:{{ fontsize }}px;">{{ palabra|e }}</span>
+</div>
+{%- endmacro %}
